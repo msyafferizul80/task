@@ -1210,13 +1210,16 @@ export default function AnalyticsPage() {
     }, [timerClientDurations]);
 
     const timerEmployeeDurations = useMemo(() => {
-        const durMap: Record<string, number> = {};
+        const durMap = new Map<string, { duration: number; tasks: Set<string> }>();
         filteredLogs.forEach(log => {
             const name = log.user?.full_name || 'Unknown';
-            durMap[name] = (durMap[name] || 0) + (log.duration || 0);
+            const existing = durMap.get(name) || { duration: 0, tasks: new Set<string>() };
+            existing.duration += log.duration || 0;
+            existing.tasks.add(log.task_id);
+            durMap.set(name, existing);
         });
-        return Object.entries(durMap)
-            .map(([name, duration]) => ({ name, duration }))
+        return Array.from(durMap.entries())
+            .map(([name, value]) => ({ name, ...value, tasks: value.tasks.size }))
             .sort((a, b) => b.duration - a.duration);
     }, [filteredLogs]);
 
