@@ -4,6 +4,7 @@ export const ALL_DEPARTMENTS = [
     'Sales',
     'Marketing',
     'Recruitment',
+    'Recruitment (Internal)',
     'Human Resources',
     'Account',
     'Operation (Management)'
